@@ -1,0 +1,147 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>FIFO Page Replacement Simulator</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<nav aria-label="Pages">
+  <a href="#home">Home</a><a href="#subject">About the subject</a><a href="#how">How it works</a><a href="#sim">Simulator</a>
+  <button id="theme" type="button">Dark mode</button>
+</nav>
+<main>
+<div class="page" id="p-home">
+  <section class="panel hero">
+    <div><div class="avatar" id="avatar" aria-hidden="true">CSE</div></div>
+    <div>
+      <h1 id="hello">Hi, I'm a CSE student</h1>
+      <p>I'm studying Computer Science and Engineering at <b>KLE Tech, Belagavi</b>, and I'm currently in my <b>3rd semester</b>.</p>
+      <p>This is my Operating Systems simulation project. It shows how the <b>FIFO page replacement algorithm</b> works, one step at a time.</p>
+      <p style="margin-top:18px"><a class="cta" href="#sim">Open the simulator</a></p>
+    </div>
+  </section>
+  <section class="machine" aria-label="Live FIFO demo">
+    <h2>Watch FIFO run</h2>
+    <p id="demoText"></p>
+    <div class="pipe"><span>Newest in</span><div id="demo"></div><span>Oldest out</span></div>
+  </section>
+</div>
+
+<div class="page" id="p-subject" hidden>
+  <h1>Operating Systems</h1>
+  <p class="intro">An operating system (OS) is the software that sits between you and the computer's hardware. It manages the hardware and gives programs a place to run. Windows, Linux, macOS and Android are examples.</p>
+  <section class="cards">
+    <div class="panel"><h2>Process management</h2><p>Creates and ends processes, and decides which one gets the CPU, using methods such as FCFS, SJF and Round Robin.</p></div>
+    <div class="panel"><h2>Memory management</h2><p>Gives memory to processes and takes it back. Paging and page replacement belong here, including FIFO.</p></div>
+    <div class="panel"><h2>Deadlock handling</h2><p>Deals with processes stuck waiting for each other. The Banker's algorithm avoids this.</p></div>
+    <div class="panel"><h2>Storage and files</h2><p>Organises files and folders, and schedules disk requests.</p></div>
+  </section>
+  <section class="panel"><h2>Why page replacement matters</h2><p>Programs can be larger than the physical memory available. <b>Virtual memory</b> keeps only the needed pages in RAM and the rest on disk. When RAM is full, the OS has to choose a page to remove. A poor choice means more slow disk reads.</p></section>
+</div>
+
+<div class="page" id="p-how" hidden>
+  <h1>How it works</h1>
+  <section class="cards">
+    <div class="panel"><h2>Page and frame</h2><p>A process is cut into equal blocks called <b>pages</b>. RAM is cut into blocks of the same size called <b>frames</b>.</p></div>
+    <div class="panel"><h2>Reference string</h2><p>The order in which a process asks for pages, such as 7 0 1 2 0 3.</p></div>
+    <div class="panel"><h2>Page hit</h2><p>The requested page is already in a frame. Nothing is loaded or removed.</p></div>
+    <div class="panel"><h2>Page fault</h2><p>The page is not in RAM. The OS pauses the process, reads the page from disk, puts it in a frame and resumes the process.</p></div>
+  </section>
+  <section class="panel">
+    <h2>The FIFO decision, step by step</h2>
+    <div class="flow" id="flow">
+      <div class="node">A page is requested</div>↓
+      <div class="node">Is it already in a frame?</div>
+      <div class="split">
+        <div>Yes ↓<div class="node">Hit: the queue stays the same</div></div>
+        <div>No ↓<div class="node">Page fault</div>↓<div class="node">Empty frame? Use it. If not, remove the oldest page</div>↓<div class="node">Load the new page and add it to the back of the queue</div></div>
+      </div>
+    </div>
+  </section>
+  <section class="panel">
+    <h2>Worked example with 3 frames</h2>
+    <p>Reference string: <b>7 0 1 2 0 3</b></p>
+    <div class="scroll"><table>
+      <tr><th>Request</th><th>Frames after (oldest first)</th><th>What happened</th></tr>
+      <tr><td>7</td><td>7</td><td class="f">Fault</td></tr>
+      <tr><td>0</td><td>7 0</td><td class="f">Fault</td></tr>
+      <tr><td>1</td><td>7 0 1</td><td class="f">Fault</td></tr>
+      <tr><td>2</td><td>0 1 2</td><td class="f">Fault, 7 removed</td></tr>
+      <tr><td>0</td><td>0 1 2</td><td class="h">Hit</td></tr>
+      <tr><td>3</td><td>1 2 3</td><td class="f">Fault, 0 removed</td></tr>
+    </table></div>
+    <p>Result: 5 faults and 1 hit. Page 0 was removed even though it had just been used, because FIFO only looks at arrival time.</p>
+    <p class="formula">Hit ratio = hits ÷ total requests = 1 ÷ 6 = 16.7%<br>Fault ratio = faults ÷ total requests = 5 ÷ 6 = 83.3%</p>
+  </section>
+  <section class="cards">
+    <div class="panel"><h2>Strengths</h2><ul><li>Easy to understand and build</li><li>Needs only a queue</li><li>Very little bookkeeping</li></ul></div>
+    <div class="panel"><h2>Weaknesses</h2><ul><li>Can remove a page that is used often</li><li>Ignores how recently a page was used</li><li>Can suffer Belady's anomaly</li></ul></div>
+  </section>
+  <section class="panel">
+    <h2>Questions you may be asked</h2>
+    <details><summary>What is Belady's anomaly?</summary><p>Giving a process more frames causes more page faults. With 1 2 3 4 1 2 5 1 2 3 4 5, FIFO has 9 faults with 3 frames and 10 with 4.</p></details>
+    <details><summary>How is FIFO different from LRU?</summary><p>FIFO removes the page that arrived first. LRU removes the page that has not been used for the longest time.</p></details>
+    <details><summary>Which algorithm gives the fewest faults?</summary><p>Optimal replacement, which removes the page needed furthest in the future. It cannot be used in practice because the future is unknown, so it serves as a benchmark.</p></details>
+    <details><summary>What is the time complexity of this simulator?</summary><p>For n requests and f frames it is O(n × f) for the algorithm, because each request searches the frames.</p></details>
+  </section>
+</div>
+
+<div class="page" id="p-sim" hidden>
+<h1>FIFO simulator</h1>
+<section class="panel">
+  <h2>Set your inputs</h2>
+  <div class="row">
+    <label class="grow">Reference string (page numbers 0 to 99)<input id="refs" value="7 0 1 2 0 3 0 4 2 3 0 3 2"></label>
+    <label>Frames (1 to 7)<input id="count" type="number" min="1" max="7" value="3" style="width:110px"></label>
+  </div>
+  <div class="row" style="margin-top:14px">
+    <button class="go" id="run">Run simulation</button>
+    <button id="random">Random string</button>
+    <button id="belady">Load Belady's example</button>
+  </div>
+  <p id="error" role="alert"></p>
+</section>
+
+<section>
+  <h2>Reference string</h2>
+  <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+  <div class="tape" id="tape"></div>
+  <div class="stage" id="stage">
+    <div id="banner" aria-live="polite"></div>
+    <div class="frames" id="frames"></div>
+    <div class="queue" id="queue"></div>
+    <div class="row controls">
+      <button id="restart">Restart</button>
+      <button id="back">Step back</button>
+      <button class="go" id="play">Play</button>
+      <button id="next">Step forward</button>
+      <label>Speed <input id="speed" type="range" min="1" max="5" value="3"></label>
+    </div>
+  </div>
+</section>
+
+<section class="stats">
+  <div class="panel stat"><div class="num" id="sFault">0</div>Page faults</div>
+  <div class="panel stat"><div class="num" id="sHit">0</div>Page hits</div>
+  <div class="panel stat"><div class="num" id="sRatio">0%</div>Hit ratio</div>
+  <div class="panel stat"><div class="num" id="sMiss">0%</div>Fault ratio</div>
+</section>
+
+<section class="panel"><h2>Step-by-step table</h2><div class="scroll"><table id="table"></table></div></section>
+<section class="panel"><h2>Execution log</h2><ol id="log"></ol></section>
+<section class="panel">
+  <h2>Belady's anomaly detector</h2>
+  <p>Page faults for your string with 1 to 7 frames. With FIFO, adding a frame can sometimes cause <i>more</i> faults.</p>
+  <div class="bars" id="bars"></div><div class="barlabels" id="barlabels"></div>
+  <p id="verdict" style="margin-top:10px;font-weight:800"></p>
+</section>
+</div>
+</main>
+
+<script src="script.js"></script>
+</body>
+</html>
